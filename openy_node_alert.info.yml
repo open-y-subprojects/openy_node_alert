@@ -26,6 +26,6 @@ dependencies:
   - 'pathauto:pathauto'
   - 'rabbit_hole:rabbit_hole'
   - 'scheduler:scheduler'
-  - 'slick_views:slick_views'
   - 'openy_er:openy_er'
   - 'drupal:ctools'
+upgrade_tool_tracked: true

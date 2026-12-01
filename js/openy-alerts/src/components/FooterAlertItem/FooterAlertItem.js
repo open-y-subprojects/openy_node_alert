@@ -21,7 +21,7 @@ class AlertItem extends Component {
 
   componentDidMount(){
     const stripHTML = (html) => {
-      let doc = new DOMParser().parseFromString(html, 'text/html');
+      const doc = new DOMParser().parseFromString(html, 'text/html');
       return doc.body.textContent || "";
     };
 
@@ -53,19 +53,13 @@ class AlertItem extends Component {
 
   focusItem = () => {
     this.props.focus(parseInt(this.props.index));
-    let slicks = document.getElementsByClassName("slick-list");
-    for (let slick of slicks) {
-      slick.scrollLeft = 0;
-      // Additionally reset horizontal scroll for screen readers.
-      setTimeout(() => { slick.scrollLeft = 0; }, 100);
-    }
   };
 
   render() {
     const { isMobile, expanded, largeDescription } = this.state;
     const expandClass = !expanded && isMobile && largeDescription ? ' alert-short hidden' : ' alert-full';
 
-    let closeItem = () => {
+    const closeItem = () => {
       let ad = cookie.load('alerts_dismiss');
       if (typeof ad !== 'undefined') {
         ad.push(parseInt(this.props.alertId));
@@ -74,22 +68,19 @@ class AlertItem extends Component {
       }
       cookie.save('alerts_dismiss', ad, {path: '/'});
       this.props.closeAlert(parseInt(this.props.alertId));
-      if (this.props.index === this.props.slider.props.children[0].length - 1) {
-        setTimeout(() => (this.props.slider.slickPrev()), this.props.slider.props.speed);
-      }
     };
 
     let alertStyle = '';
     let iconStyle = {
       backgroundColor: this.props.iconColor ? `#${this.props.iconColor}` : 'blue'
     };
-    let linkStyle = {
+    const linkStyle = {
       color: this.props.txtColor ? `#${this.props.txtColor}` : 'white',
       borderColor: this.props.txtColor ? `#${this.props.txtColor}` : 'white'
     };
 
-    let alertStyleClass = this.props.alertStyle ? this.props.alertStyle : 'classic';
-    let isClassic = alertStyleClass === 'classic';
+    const alertStyleClass = this.props.alertStyle ? this.props.alertStyle : 'classic';
+    const isClassic = alertStyleClass === 'classic';
     if (isClassic) {
       alertStyle = {
         backgroundColor: this.props.bgColor ? `#${this.props.bgColor}` : 'blue',
@@ -100,9 +91,9 @@ class AlertItem extends Component {
       };
     }
 
-    let alertClassName = 'alert' + this.props.alertId + ' alert-item ' + alertStyleClass;
+    const alertClassName = 'alert' + this.props.alertId + ' alert-item ' + alertStyleClass;
 
-    let alertContentClasses = this.props.linkTitle ?
+    const alertContentClasses = this.props.linkTitle ?
       "col-xs-12 col-sm-6 col-md-6 col-lg-6" :
       "col-xs-12 col-sm-11 col-md-11 col-lg-11";
     return (

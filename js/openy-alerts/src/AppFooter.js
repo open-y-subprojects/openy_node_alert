@@ -1,31 +1,34 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import 'slick-carousel/slick/slick.css';
-import 'slick-carousel/slick/slick-theme.css';
 import FooterAlertItem from './components/FooterAlertItem/FooterAlertItem';
-import Slider from 'react-slick';
+import Carousel from './components/Carousel/Carousel';
 import cookie from 'react-cookies';
 
 import { fetchAlerts } from './actions/backend';
 
 class App extends Component {
-  state = {activeSlide: 0};
+  state = {activeSlide: 0, slideCount: 0};
   constructor(props) {
     super(props);
     this.next = this.next.bind(this);
     this.previous = this.previous.bind(this);
     this.goto = this.goto.bind(this);
+    this.changeSlide = this.changeSlide.bind(this);
   }
 
   next() {
-    this.slider.slickNext();
+    this.slider.next();
   }
 
   previous() {
-    this.slider.slickPrev();
+    this.slider.previous();
   }
   goto(num) {
-    this.slider.slickGoTo(num);
+    this.slider.goto(num);
+  }
+
+  changeSlide(activeSlide, slideCount) {
+    this.setState({ activeSlide, slideCount });
   }
 
   componentWillMount() {
@@ -33,24 +36,10 @@ class App extends Component {
   }
 
   render() {
-    var sliderSettings = {
-      dots: false,
-      infinite: false,
-      speed: 500,
-      adaptiveHeight: true,
-      slidesToShow: 1,
-      slidesToScroll: 1,
-      arrows: false,
-      variableWidth: false,
-      centerMode: true,
-      centerPadding: '0px',
-      beforeChange: (current, next) =>
-        this.setState({ oldSlide: current, activeSlide: next })
-    };
     let hil = null;
     const FooterAlertItemList = () => {
       if (this.props.footer) {
-        var idx = 0;
+        let idx = 0;
         hil = Object.keys(this.props.footer).map(i => {
           return this.props.footer[i].map(a => {
             if (
@@ -72,7 +61,6 @@ class App extends Component {
                   bgColor={a.bgColor}
                   focus={this.goto}
                   index={idx++}
-                  slider={this.slider}
                 />
               );
             } else {
@@ -80,20 +68,24 @@ class App extends Component {
             }
           });
         });
-        hil = hil.filter(Boolean);
+        hil = hil.flat().filter(Boolean);
         return hil;
       } else {
         return null;
       }
     };
-    var prevArrowClasses = 'slick-prev slick-arrow',
+    const alertItems = FooterAlertItemList();
+    // No footer alert: render nothing, not an empty carousel box.
+    if (!alertItems || alertItems.length === 0) {
+      return null;
+    }
+    let prevArrowClasses = 'slick-prev slick-arrow',
       nextArrowClasses = 'slick-next slick-arrow';
 
     if (this.state.activeSlide === undefined || this.state.activeSlide === 0) {
       prevArrowClasses += ' hidden';
     }
-    if (this.props.footer !== undefined
-      && this.state.activeSlide === (parseInt(this.props.footer.local.length) - 1) ) {
+    if (this.state.activeSlide >= this.state.slideCount - 1) {
       nextArrowClasses += ' hidden';
     }
     return (
@@ -101,37 +93,31 @@ class App extends Component {
         <div
           className={'footer-alerts-list alerts footer-alerts-list-processed'}
         >
-          <Slider ref={c => (this.slider = c)} {...sliderSettings}>
-            {FooterAlertItemList()}
-          </Slider>
+          <Carousel ref={c => (this.slider = c)} onChange={this.changeSlide}>
+            {alertItems}
+          </Carousel>
           <div className="container">
             <div className="slick__counter hidden">
               <span className="current" /> of <span className="total" />
             </div>
             {this.props.footerPager && (
               <div className="slick__arrow">
-                <a
-                  tabIndex="-1"
-                  data-role="none"
+                <button
+                  type="button"
                   className={prevArrowClasses}
-                  role="button"
-                  aria-disabled="true"
                   aria-label="Previous alert message"
                   onClick={this.previous}
                 >
                   Previous alert message
-                </a>
-                <a
-                  tabIndex="-1"
-                  data-role="none"
+                </button>
+                <button
+                  type="button"
                   className={nextArrowClasses}
-                  role="button"
-                  aria-disabled="true"
                   aria-label="Next alert message"
                   onClick={this.next}
                 >
                   Next alert message
-                </a>
+                </button>
               </div>
             )}
           </div>

@@ -11,14 +11,14 @@ const resolveApp = relativePath => path.resolve(appDirectory, relativePath);
 
 const envPublicUrl = process.env.PUBLIC_URL;
 
-function ensureSlash(path, needsSlash) {
-  const hasSlash = path.endsWith('/');
+function ensureSlash(value, needsSlash) {
+  const hasSlash = value.endsWith('/');
   if (hasSlash && !needsSlash) {
-    return path.substr(path, path.length - 1);
+    return value.substr(value, value.length - 1);
   } else if (!hasSlash && needsSlash) {
-    return `${path}/`;
+    return `${value}/`;
   } else {
-    return path;
+    return value;
   }
 }
 

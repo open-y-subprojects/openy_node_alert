@@ -29,17 +29,17 @@ export default function activityTypes(state = initState, action) {
 
     case FETCH_ALERTS_SUCCESS:
       const alerts = action.payload;
-      let dismissed = cookie.load('alerts_dismiss');
+      const dismissed = cookie.load('alerts_dismiss');
       if (dismissed) {
         if (alerts.header) {
-          let alertsHeaderLocal = alerts.header.hasOwnProperty('local')
+          const alertsHeaderLocal = alerts.header.hasOwnProperty('local')
             ? alerts.header.local.filter((element) => !dismissed.includes(parseInt(element.id)))
             : [];
           alerts.header.local = alertsHeaderLocal;
         }
 
         if (alerts.footer) {
-          let alertsFooterLocal = alerts.footer.hasOwnProperty('local')
+          const alertsFooterLocal = alerts.footer.hasOwnProperty('local')
             ? alerts.footer.local.filter((element) => !dismissed.includes(parseInt(element.id)))
             : [];
           alerts.footer.local = alertsFooterLocal;
@@ -86,7 +86,7 @@ export default function activityTypes(state = initState, action) {
       };
 
     case CLOSE_ALERT:
-      let newAlerts = {};
+      const newAlerts = {};
       let newHeaderGlobal = {};
       let newHeaderLocal = {};
       let newFooterGlobal = {};
