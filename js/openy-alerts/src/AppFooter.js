@@ -39,7 +39,7 @@ class App extends Component {
     let hil = null;
     const FooterAlertItemList = () => {
       if (this.props.footer) {
-        var idx = 0;
+        let idx = 0;
         hil = Object.keys(this.props.footer).map(i => {
           return this.props.footer[i].map(a => {
             if (
@@ -79,7 +79,7 @@ class App extends Component {
     if (!alertItems || alertItems.length === 0) {
       return null;
     }
-    var prevArrowClasses = 'slick-prev slick-arrow',
+    let prevArrowClasses = 'slick-prev slick-arrow',
       nextArrowClasses = 'slick-next slick-arrow';
 
     if (this.state.activeSlide === undefined || this.state.activeSlide === 0) {

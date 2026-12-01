@@ -1,6 +1,3 @@
-/*global location b:true*/
-/*global drupalSettings b:true*/
-/*eslint no-restricted-globals: ["warn", "drupalSettings"]*/
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import HeaderAlertItem from './components/HeaderAlertItem/HeaderAlertItem';
@@ -45,7 +42,7 @@ class App extends Component {
     let hil = null;
     const HeaderAlertItemList = () => {
       if (this.props.header) {
-        var idx = 0;
+        let idx = 0;
         hil = Object.keys(this.props.header).map(i => {
           return this.props.header[i].map(a => {
             if (
@@ -80,7 +77,7 @@ class App extends Component {
         return null;
       }
     };
-    var prevArrowClasses = 'slick-prev slick-arrow',
+    let prevArrowClasses = 'slick-prev slick-arrow',
       nextArrowClasses = 'slick-next slick-arrow';
 
     if (this.state.activeSlide === undefined || this.state.activeSlide === 0) {
@@ -128,13 +125,13 @@ class App extends Component {
   }
 
   componentDidMount() {
-    let pathname = location.pathname.substring(1);
-    let baseUrl = drupalSettings.path.baseUrl;
+    const pathname = location.pathname.substring(1);
+    const baseUrl = drupalSettings.path.baseUrl;
     if (baseUrl === '/') {
       this.props.fetchAlerts(`/${pathname}`);
       return;
     } else {
-      let uri = `//${pathname}`.replace(new RegExp(baseUrl, 'g'), '');
+      const uri = `//${pathname}`.replace(new RegExp(baseUrl, 'g'), '');
       this.props.fetchAlerts(uri);
     }
   }

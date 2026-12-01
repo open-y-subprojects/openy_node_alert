@@ -1,8 +1,3 @@
-/*global Drupal b:true*/
-/* eslint-disable import/first */
-/*global location b:true*/
-/*eslint no-restricted-globals: ["warn", "drupalSettings"]*/
-/*global drupalSettings b:true*/
 console.log('OpenY Alerts initialising...');
 
 import React from 'react';
@@ -54,8 +49,8 @@ if (typeof Drupal === 'undefined') {
 } else {
   Drupal.behaviors.openy_alerts_app = {
     attach: context => {
-      let header_placeholder = document.querySelector('#openy_alerts_header_placeholder');
-      let footer_placeholder = document.querySelector('#openy_alerts_footer_placeholder');
+      const header_placeholder = document.querySelector('#openy_alerts_header_placeholder');
+      const footer_placeholder = document.querySelector('#openy_alerts_footer_placeholder');
       // Do not start on admin urls.
       if (
         location.pathname.substring(1).startsWith('admin') ||
