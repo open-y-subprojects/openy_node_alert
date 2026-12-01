@@ -53,12 +53,6 @@ class AlertItem extends Component {
 
   focusItem = () => {
     this.props.focus(parseInt(this.props.index));
-    let slicks = document.getElementsByClassName("slick-list");
-    for (let slick of slicks) {
-      slick.scrollLeft = 0;
-      // Additionally reset horizontal scroll for screen readers.
-      setTimeout(() => { slick.scrollLeft = 0; }, 100);
-    }
   };
   render() {
     const { isMobile, expanded, largeDescription } = this.state;
@@ -73,9 +67,6 @@ class AlertItem extends Component {
       }
       cookie.save('alerts_dismiss', ad, {path: '/'});
       this.props.closeAlert(parseInt(this.props.alertId));
-      if (this.props.index === this.props.slider.props.children[0].length - 1) {
-        setTimeout(() => (this.props.slider.slickPrev()), this.props.slider.props.speed);
-      }
     };
 
     let alertStyle = '';
