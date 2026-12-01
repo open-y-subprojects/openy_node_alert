@@ -28,3 +28,4 @@ dependencies:
   - 'scheduler:scheduler'
   - 'openy_er:openy_er'
   - 'drupal:ctools'
+upgrade_tool_tracked: true
