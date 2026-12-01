@@ -6,8 +6,8 @@
  */
 
 use Drupal\Core\StringTranslation\TranslatableMarkup;
-use \Drupal\user\Entity\Role;
-use \Drupal\user\RoleInterface;
+use Drupal\user\Entity\Role;
+use Drupal\user\RoleInterface;
 
 /**
  * Implements hook_install().
@@ -55,51 +55,50 @@ function openy_node_alert_update_dependencies() {
  * Update fixes for the OpenY upgrade path support.
  */
 function openy_node_alert_update_fixes() {
-  // TODO: move this to highler level.
+  // @todo move this to highler level.
   \Drupal::service('module_installer')->install(['openy']);
 }
-
 
 /**
  * Update Alert for rabbit hole, hiding pages from anonymous users.
  */
 function openy_node_alert_update_8001() {
-  // This is outdated update and exist in next hooks, no need to import config twice.
+  // Outdated update: later hooks import the config, not twice.
 }
 
 /**
  * Import scheduler config.
  */
 function openy_node_alert_update_8002() {
-  // This is outdated update and exist in next hooks, no need to import config twice.
+  // Outdated update: later hooks import the config, not twice.
 }
 
 /**
  * Update description for fields.
  */
 function openy_node_alert_update_8003() {
-  // This is outdated update and exist in next hooks, no need to import config twice.
+  // Outdated update: later hooks import the config, not twice.
 }
 
 /**
  * Update Open Y alert node feature configs.
  */
 function openy_node_alert_update_8004() {
-  // This is outdated update and exist in next hooks, no need to import config twice.
+  // Outdated update: later hooks import the config, not twice.
 }
 
 /**
  * Update feature configs for Drupal Core upgrade.
  */
 function openy_node_alert_update_8005() {
-  // This is outdated update and exist in next hooks, no need to import config twice.
+  // Outdated update: later hooks import the config, not twice.
 }
 
 /**
  * Update feature configs for Drupal Alert CT upgrade.
  */
 function openy_node_alert_update_8006() {
-  // This is outdated update and exist in next hooks, no need to import config twice.
+  // Outdated update: later hooks import the config, not twice.
 }
 
 /**
@@ -112,7 +111,7 @@ function openy_node_alert_update_8007() {
     'views_block__alerts_footer_alerts' => 'openy_rose_views_block__alerts_footer_alerts',
     'views_block__alerts_footer_alerts_local' => 'openy_rose_views_block__alerts_footer_alerts_local',
     'views_block__alerts_header_alerts' => 'openy_rose_views_block__alerts_header_alerts',
-    'views_block__alerts_header_alerts_local' =>'openy_rose_views_block__alerts_header_alerts_local',
+    'views_block__alerts_header_alerts_local' => 'openy_rose_views_block__alerts_header_alerts_local',
   ];
   foreach ($configs as $old_id => $new_id) {
     \Drupal::configFactory()
@@ -135,7 +134,7 @@ function openy_node_alert_update_8009() {
     'block.block.views_block__alerts_header_alerts',
     'block.block.views_block__alerts_header_alerts_local',
   ];
-  // Prepare list of alert block configs to remove for currently installed themes.
+  // List alert block configs to remove for the installed themes.
   /** @var \Drupal\Core\Extension\ThemeHandlerInterface $theme_handler */
   $theme_handler = \Drupal::service('theme_handler');
   $list = $theme_handler->listInfo();
@@ -154,7 +153,7 @@ function openy_node_alert_update_8009() {
 }
 
 /**
- * Update alert nodes. Alerts shouldn't have content moderation enabled to succeed.
+ * Update alert nodes; alerts must not have content moderation enabled.
  */
 function openy_node_alert_update_8010() {
   $config_dir = \Drupal::service('extension.list.module')->getPath('openy_node_alert') . '/config/install/';
@@ -189,7 +188,7 @@ function openy_node_alert_update_8010() {
     'pathauto.pattern.alert',
     'rabbit_hole.behavior_settings.node_type_alert',
     'views.view.alert_belongs_reference',
-    'rest.resource.alerts_rest_resource'
+    'rest.resource.alerts_rest_resource',
   ];
 
   // Import new configuration.
@@ -286,7 +285,7 @@ function openy_node_alert_update_8013() {
   $config_dir = \Drupal::service('extension.list.module')->getPath('openy_node_alert') . '/config/install/';
   // Update multiple configurations.
   $configs = [
-    'core.entity_form_display.node.alert.default' =>[
+    'core.entity_form_display.node.alert.default' => [
       'content.field_alert_link.settings.enabled_attributes',
       'content.field_alert_link.type',
     ],
@@ -353,8 +352,8 @@ function openy_node_alert_update_8016() {
 
   $configs = [
     'field.field.node.alert.field_alert_location' => [
-      'settings'
-    ]
+      'settings',
+    ],
   ];
   $config_updater = \Drupal::service('openy_upgrade_tool.param_updater');
   foreach ($configs as $config_name => $params) {
@@ -373,11 +372,11 @@ function openy_node_alert_update_8017() {
 
   $configs = [
     'field.field.node.alert.field_alert_visibility_pages' => [
-      'description'
+      'description',
     ],
     'field.field.node.alert.field_alert_visibility_state' => [
-      'description'
-    ]
+      'description',
+    ],
   ];
   $config_updater = \Drupal::service('openy_upgrade_tool.param_updater');
   foreach ($configs as $config_name => $params) {
@@ -413,8 +412,7 @@ function openy_node_alert_update_91001(&$sandbox): void {
 /**
  * Add additional Alert Style options.
  */
-function openy_node_alert_update_91002(): void
-{
+function openy_node_alert_update_91002(): void {
   $config_dir = \Drupal::service('extension.list.module')->getPath('openy_node_alert') . '/config/install/';
   $configs = [
     'field.storage.node.field_alert_style',
@@ -429,7 +427,7 @@ function openy_node_alert_update_91002(): void
  */
 function _openy_node_alert_mark_old_fields_not_required(): void {
   $config_dir = \Drupal::service('extension.list.module')
-      ->getPath('openy_node_alert') . '/config/install/';
+    ->getPath('openy_node_alert') . '/config/install/';
   $config_updater = \Drupal::service('openy_upgrade_tool.param_updater');
   $configs = [
     'field.field.node.alert.field_alert_color',
@@ -444,7 +442,7 @@ function _openy_node_alert_mark_old_fields_not_required(): void {
 }
 
 /**
- *  Add new field Alert Style for the CT Alert.
+ * Add new field Alert Style for the CT Alert.
  */
 function _openy_node_alert_add_new_alert_style_field(): void {
   $config_dir = \Drupal::service('extension.list.module')->getPath('openy_node_alert') . '/config/install/';
@@ -493,5 +491,5 @@ function _openy_node_alert_update_existing_alerts(&$sandbox): TranslatableMarkup
   }
   $sandbox['#finished'] = empty($sandbox['max']) ? 1 : ($sandbox['progress'] / $sandbox['max']);
 
-  return t(' @count Alert nodes were updated', ['@count' => $sandbox['max']]);
+  return t('@count Alert nodes were updated', ['@count' => $sandbox['max']]);
 }
