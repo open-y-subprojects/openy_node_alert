@@ -11,10 +11,10 @@ use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 use Drupal\path_alias\AliasManagerInterface;
-
+use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
- * Class AlertManager.
+ * Collects the alerts that apply to a page and filters them by visibility.
  *
  * @package Drupal\openy_node_alert\Service
  */
@@ -79,14 +79,26 @@ class AlertManager {
   /**
    * Constructs the Alert manager.
    *
-   * @param EntityTypeManagerInterface $entity_type_manager
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
+   *   The entity type manager.
+   * @param \Drupal\Core\Session\AccountProxyInterface $current_user
+   *   The current user.
+   * @param \Drupal\path_alias\AliasManagerInterface $alias_manager
+   *   The path alias manager.
+   * @param \Drupal\Core\Path\PathMatcherInterface $path_matcher
+   *   The path matcher.
+   * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
+   *   The config factory.
+   * @param \Symfony\Component\HttpFoundation\RequestStack $requestStack
+   *   The request stack.
    */
   public function __construct(
     EntityTypeManagerInterface $entity_type_manager,
     AccountProxyInterface $current_user,
     AliasManagerInterface $alias_manager,
     PathMatcherInterface $path_matcher,
-    ConfigFactoryInterface $config_factory
+    ConfigFactoryInterface $config_factory,
+    protected RequestStack $requestStack,
   ) {
     $this->nodeStorage = $entity_type_manager->getStorage('node');
     $this->currentUser = $current_user;
@@ -132,7 +144,8 @@ class AlertManager {
    * Gets all alerts from services.
    *
    * @param EntityInterface $node
-   *  Node to retrieve referenced alerts.
+   *   Node to retrieve referenced alerts.
+   *
    * @return array
    *   The array alert ids to display on page.
    */
@@ -162,6 +175,8 @@ class AlertManager {
   }
 
   /**
+   * Returns the alerts for a node.
+   *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    * @throws \HttpException
@@ -185,11 +200,11 @@ class AlertManager {
     if (!empty($weights)) {
       $alerts = [];
       foreach ($weights as $row) {
-        if (!isset($alerts_entities[(int)$row->entity_id])) {
+        if (!isset($alerts_entities[(int) $row->entity_id])) {
           continue;
         }
-        $alerts[] = $alerts_entities[(int)$row->entity_id];
-        unset($alerts_entities[(int)$row->entity_id]);
+        $alerts[] = $alerts_entities[(int) $row->entity_id];
+        unset($alerts_entities[(int) $row->entity_id]);
       }
       // Add items that was missed in draggableviews table.
       $alerts = array_merge($alerts, $alerts_entities);
@@ -199,9 +214,10 @@ class AlertManager {
     $sendAlerts = [];
     /** @var \Drupal\node\Entity\Node $alert */
     foreach ($alerts as $alert) {
-      // Filter alerts to remove alerts not listed by alert service for this uri.
-      // Allow location-based alerts through if they match the current page via
-      // Visibility Pages, so an alert can target both a location and specific pages.
+      // Filter alerts to remove alerts not listed by alert service for this
+      // uri. Allow location-based alerts through if they match the current
+      // page via Visibility Pages, so an alert can target both a location and
+      // specific pages.
       if (!empty($service_alert_ids) && !in_array($alert->id(), $service_alert_ids)) {
         $hasLocation = $alert->hasField('field_alert_location')
           && !$alert->field_alert_location->isEmpty();
@@ -222,7 +238,7 @@ class AlertManager {
         if ($alert->hasField('field_alert_belongs') && !$alert->field_alert_belongs->isEmpty() && !$alert->field_alert_place->isEmpty()) {
           $refid = $alert->field_alert_belongs->target_id;
           $alias = $this->aliasManager->getAliasByPath('/node/' . $refid);
-          if ($_GET['uri'] != $alias) {
+          if ($this->requestStack->getCurrentRequest()?->query->get('uri') != $alias) {
             // Do not show alerts for current page.
             continue;
           }
@@ -285,6 +301,8 @@ class AlertManager {
    *
    * @param \Drupal\node\NodeInterface $alert
    *   Alert node.
+   * @param \Drupal\node\NodeInterface $node
+   *   The node of the current page.
    *
    * @return bool
    *   Visibility status, TRUE if visible.
@@ -317,7 +335,7 @@ class AlertManager {
     // Convert path to lowercase. This allows comparison of the same path.
     // with different case. Ex: /Page, /page, /PAGE.
     // Compare the lowercase path alias (if any) and internal path.
-    $current_path = $this->aliasManager->getAliasByPath('/node/'.$node->id());
+    $current_path = $this->aliasManager->getAliasByPath('/node/' . $node->id());
     $current_path = $current_path ? mb_strtolower($current_path) : $current_path;
     // Check all values from the field "alert_visibility_pages".
     foreach ($pages as $page) {
@@ -337,4 +355,5 @@ class AlertManager {
     // state.
     return $state !== 'include';
   }
+
 }

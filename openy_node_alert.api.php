@@ -14,7 +14,7 @@
  */
 function hook_openy_node_alert_get_alter(array &$sendAlerts, array $alerts) {
   // Example code:
-  foreach ($alerts as $id => $alert) {
+  foreach ($alerts as $alert) {
     if ($alert->hasField('field_alert_belongs') && $alert->field_alert_belongs->target_id == '{Some node ID}') {
       $sendAlerts[$alert->field_alert_place->value]['global'][] = \Drupal\openy_node_alert\Plugin\rest\resource\AlertsRestResource::formatAlert($alert);
     }
