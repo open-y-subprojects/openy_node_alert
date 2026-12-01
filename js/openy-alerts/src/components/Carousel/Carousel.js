@@ -7,7 +7,7 @@ import './carousel.css';
  * The parent calls next(), previous() and goto() and learns the visible slide
  * and the slide count from onChange(active, count). The classes slick-initialized,
  * slick-track, slick-slide, slick-active and slick-current are kept because the
- * themes and the QA suites read them; nothing of the slick library is loaded.
+ * themes read them; nothing of the slick library is loaded.
  */
 class Carousel extends Component {
   constructor(props) {

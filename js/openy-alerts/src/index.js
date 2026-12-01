@@ -55,7 +55,7 @@ if (typeof Drupal === 'undefined') {
   Drupal.behaviors.openy_alerts_app = {
     attach: context => {
       let header_placeholder = document.querySelector('#openy_alerts_header_placeholder');
-      let footer_placeholder =document.querySelector('#openy_alerts_footer_placeholder');
+      let footer_placeholder = document.querySelector('#openy_alerts_footer_placeholder');
       // Do not start on admin urls.
       if (
         location.pathname.substring(1).startsWith('admin') ||
