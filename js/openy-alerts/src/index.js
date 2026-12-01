@@ -13,6 +13,28 @@ import AppFooter from './AppFooter';
 import { Provider } from 'react-redux';
 import store from './stores/store';
 
+/**
+ * Creates the mount element and renders the app into it.
+ *
+ * The element goes into the placeholder when there is one, else right after
+ * the anchor element.
+ */
+function mountAlerts(id, placeholder, anchor, App) {
+  const mount = document.createElement('div');
+  mount.id = id;
+  if (placeholder) {
+    placeholder.appendChild(mount);
+  } else {
+    anchor.parentNode.insertBefore(mount, anchor.nextSibling);
+  }
+  ReactDOM.render(
+    <Provider store={store}>
+      <App />
+    </Provider>,
+    mount
+  );
+}
+
 if (typeof Drupal === 'undefined') {
   ReactDOM.render(
     <Provider store={store}>
@@ -51,77 +73,25 @@ if (typeof Drupal === 'undefined') {
         return;
       }
 
-      var e = document.createElement('div');
-      e.innerHTML = '<div id="openy_alerts_app_header"></div>';
-      while (e.firstChild) {
-        if (header_placeholder) {
-          header_placeholder.appendChild(
-              e.firstChild,
-              document.getElementsByTagName('header')[0].nextSibling
-          );
-        }
-        else {
-          document
-              .getElementsByTagName('header')[0]
-              .parentNode.insertBefore(
-              e.firstChild,
-              document.getElementsByTagName('header')[0].nextSibling
-          );
-        }
+      const header = document.getElementsByTagName('header')[0];
+      // A page without <header> (the login page) gets no header alerts.
+      if (header_placeholder || header) {
+        mountAlerts(
+          'openy_alerts_app_header',
+          header_placeholder,
+          header,
+          AppHeader
+        );
+        console.log('OpenY Alerts header initialised...');
       }
-      // Render our component.
-      ReactDOM.render(
-        <Provider store={store}>
-          <AppHeader />
-        </Provider>,
-        document.getElementById('openy_alerts_app_header')
-      );
+
       // Insert footer region for alerts inside "pre-footer" class element.
-      console.log('OpenY Alerts header initialised...');
-      var f = document.createElement('div');
-      f.innerHTML = '<div id="openy_alerts_app_footer"></div>';
-      if (document.getElementsByClassName('pre-footer').length !== 0) {
-        // Lily theme...
-        while (f.firstChild) {
-          if (footer_placeholder) {
-            footer_placeholder.appendChild(
-              f.firstChild,
-              document.getElementsByClassName('pre-footer')[0].nextSibling
-            );
-          }
-          else {
-            document
-              .getElementsByClassName('pre-footer')[0]
-              .parentNode.insertBefore(
-                f.firstChild,
-                document.getElementsByClassName('pre-footer')[0].nextSibling
-              );
-          }
-        }
-        console.log('OpenY Alerts footer Lily initialised...');
-        ReactDOM.render(
-          <Provider store={store}>
-            <AppFooter />
-          </Provider>,
-          document.getElementById('openy_alerts_app_footer')
-        );
-      } else {
-        // Append after main anchor.
-        while (f.firstChild) {
-          document
-            .getElementById('main')
-            .parentNode.insertBefore(
-              f.firstChild,
-              document.getElementById('main').nextSibling
-            );
-        }
-        console.log('OpenY Alerts footer YGTC initialised...');
-        ReactDOM.render(
-          <Provider store={store}>
-            <AppFooter />
-          </Provider>,
-          document.getElementById('openy_alerts_app_footer')
-        );
+      const preFooter = document.getElementsByClassName('pre-footer')[0];
+      // Lily theme has "pre-footer"; otherwise append after the main anchor.
+      const anchor = preFooter || document.getElementById('main');
+      if (footer_placeholder || anchor) {
+        mountAlerts('openy_alerts_app_footer', footer_placeholder, anchor, AppFooter);
+        console.log('OpenY Alerts footer initialised...');
       }
     }
   };
