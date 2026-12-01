@@ -238,7 +238,7 @@ class AlertManager {
         if ($alert->hasField('field_alert_belongs') && !$alert->field_alert_belongs->isEmpty() && !$alert->field_alert_place->isEmpty()) {
           $refid = $alert->field_alert_belongs->target_id;
           $alias = $this->aliasManager->getAliasByPath('/node/' . $refid);
-          if ($this->requestStack->getCurrentRequest()->query->get('uri') != $alias) {
+          if ($this->requestStack->getCurrentRequest()?->query->get('uri') != $alias) {
             // Do not show alerts for current page.
             continue;
           }
