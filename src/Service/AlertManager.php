@@ -11,7 +11,7 @@ use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 use Drupal\path_alias\AliasManagerInterface;
-
+use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * Class AlertManager.
@@ -79,14 +79,26 @@ class AlertManager {
   /**
    * Constructs the Alert manager.
    *
-   * @param EntityTypeManagerInterface $entity_type_manager
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
+   *   The entity type manager.
+   * @param \Drupal\Core\Session\AccountProxyInterface $current_user
+   *   The current user.
+   * @param \Drupal\path_alias\AliasManagerInterface $alias_manager
+   *   The path alias manager.
+   * @param \Drupal\Core\Path\PathMatcherInterface $path_matcher
+   *   The path matcher.
+   * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
+   *   The config factory.
+   * @param \Symfony\Component\HttpFoundation\RequestStack $requestStack
+   *   The request stack.
    */
   public function __construct(
     EntityTypeManagerInterface $entity_type_manager,
     AccountProxyInterface $current_user,
     AliasManagerInterface $alias_manager,
     PathMatcherInterface $path_matcher,
-    ConfigFactoryInterface $config_factory
+    ConfigFactoryInterface $config_factory,
+    protected RequestStack $requestStack,
   ) {
     $this->nodeStorage = $entity_type_manager->getStorage('node');
     $this->currentUser = $current_user;
@@ -222,7 +234,7 @@ class AlertManager {
         if ($alert->hasField('field_alert_belongs') && !$alert->field_alert_belongs->isEmpty() && !$alert->field_alert_place->isEmpty()) {
           $refid = $alert->field_alert_belongs->target_id;
           $alias = $this->aliasManager->getAliasByPath('/node/' . $refid);
-          if ($_GET['uri'] != $alias) {
+          if ($this->requestStack->getCurrentRequest()->query->get('uri') != $alias) {
             // Do not show alerts for current page.
             continue;
           }
