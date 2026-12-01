@@ -34,7 +34,10 @@
    * Equal heights per row for the alerts found in the root.
    */
   function equalizeAlerts(root) {
-    groupRows(Array.from(root.querySelectorAll('[class^="alert"]'))).forEach(equalizeRow);
+    // The carousel classes (alerts-carousel, __track, __slide) start with
+    // "alert" too, but the carousel must keep the height of its slides.
+    const alerts = root.querySelectorAll('[class^="alert"]:not([class^="alerts-carousel"])');
+    groupRows(Array.from(alerts)).forEach(equalizeRow);
   }
 
   /**
