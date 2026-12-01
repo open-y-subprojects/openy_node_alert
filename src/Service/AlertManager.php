@@ -77,6 +77,13 @@ class AlertManager {
   protected $homePageAlias;
 
   /**
+   * The request stack.
+   *
+   * @var \Symfony\Component\HttpFoundation\RequestStack
+   */
+  protected RequestStack $requestStack;
+
+  /**
    * Constructs the Alert manager.
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
@@ -89,8 +96,9 @@ class AlertManager {
    *   The path matcher.
    * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
    *   The config factory.
-   * @param \Symfony\Component\HttpFoundation\RequestStack $requestStack
-   *   The request stack.
+   * @param \Symfony\Component\HttpFoundation\RequestStack|null $requestStack
+   *   The request stack. Optional so that a site which overrides the service
+   *   arguments, decorates the service or extends this class keeps working.
    */
   public function __construct(
     EntityTypeManagerInterface $entity_type_manager,
@@ -98,12 +106,14 @@ class AlertManager {
     AliasManagerInterface $alias_manager,
     PathMatcherInterface $path_matcher,
     ConfigFactoryInterface $config_factory,
-    protected RequestStack $requestStack,
+    ?RequestStack $requestStack = NULL,
   ) {
     $this->nodeStorage = $entity_type_manager->getStorage('node');
     $this->currentUser = $current_user;
     $this->aliasManager = $alias_manager;
     $this->pathMatcher = $path_matcher;
+    // phpcs:ignore DrupalPractice.Objects.GlobalDrupal.GlobalDrupal -- Fallback for callers that omit the argument.
+    $this->requestStack = $requestStack ?? \Drupal::requestStack();
     $this->connection = Database::getConnection();
     $page_front = $config_factory->get('system.site')->get('page.front');
     $this->homePageAlias = $alias_manager->getAliasByPath($page_front);
@@ -238,7 +248,7 @@ class AlertManager {
         if ($alert->hasField('field_alert_belongs') && !$alert->field_alert_belongs->isEmpty() && !$alert->field_alert_place->isEmpty()) {
           $refid = $alert->field_alert_belongs->target_id;
           $alias = $this->aliasManager->getAliasByPath('/node/' . $refid);
-          if ($this->requestStack->getCurrentRequest()?->query->get('uri') != $alias) {
+          if (($this->requestStack->getCurrentRequest()?->query->all()['uri'] ?? NULL) != $alias) {
             // Do not show alerts for current page.
             continue;
           }
