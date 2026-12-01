@@ -151,7 +151,7 @@ class AlertsRestResource extends ResourceBase {
     Request $request,
     RequestMatcherInterface $router,
     AlertManager $alert_manager,
-    LanguageManagerInterface $language_manager
+    LanguageManagerInterface $language_manager,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition, $serializer_formats, $logger);
 
@@ -223,7 +223,8 @@ class AlertsRestResource extends ResourceBase {
       $request_language = $this->languageManager->getLanguage($request_langcode);
 
       if ($language && !$request_language || $request_language && $request_language->getId() != $alert_language) {
-        // Redirect to the same request URL with the language code added after the basePath.
+        // Redirect to the same request URL with the language code added after
+        // the basePath.
         $base_path = $this->request->getBasePath();
         $redirectUrl = $this->request->getSchemeAndHttpHost()
           . $base_path . '/'
@@ -250,4 +251,5 @@ class AlertsRestResource extends ResourceBase {
       return new ModifiedResourceResponse('Node not found');
     }
   }
+
 }

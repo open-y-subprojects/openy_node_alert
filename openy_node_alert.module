@@ -5,6 +5,7 @@
  * Open Y Node Alert module file.
  */
 
+use Drupal\node\NodeInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Form\FormStateInterface;
@@ -14,27 +15,28 @@ use Drupal\Core\Form\FormStateInterface;
  */
 function openy_node_alert_preprocess_page(&$variables) {
   // The alert widget is a front-end only feature. Its JS (openy-alerts) walks
-  // the page DOM assuming a full front-end layout (<header>, #main, .pre-footer)
-  // and throws an uncaught TypeError when those anchors are absent, e.g. on the
-  // node add/edit forms. That aborts the remaining Drupal.attachBehaviors pass,
-  // which on Carnation leaves the "Save" button unrendered. Never load it on
-  // admin routes or node CRUD forms.
+  // the page DOM assuming a full front-end layout (<header>, #main,
+  // .pre-footer) and throws an uncaught TypeError when those anchors are
+  // absent, e.g. on the node add/edit forms. That aborts the remaining
+  // Drupal.attachBehaviors pass, which on Carnation leaves the "Save" button
+  // unrendered. Never load it on admin routes or node CRUD forms.
   if (!_openy_node_alert_is_backend_route()) {
     $variables['#attached']['library'][] = 'openy_node_alert/alert';
   }
 
   $node = \Drupal::routeMatch()->getParameter('node');
-  if ($node instanceof \Drupal\node\NodeInterface) {
+  if ($node instanceof NodeInterface) {
     \Drupal::service('openy_node_alert.alert_manager')->getAlerts($node);
   }
 }
 
 /**
- * Checks whether the current route is a backend route the alert widget must skip.
+ * Checks whether the current route is a backend route the widget must skip.
  *
- * Relies on the route object rather than drupalSettings.path.currentPathIsAdmin,
- * which the widget's JS already checks but which is not reliably populated when
- * the form renders in the front-end theme.
+ * Relies on the route object rather than
+ * drupalSettings.path.currentPathIsAdmin, which the widget's JS already checks
+ * but which is not reliably populated when the form renders in the front-end
+ * theme.
  *
  * @return bool
  *   TRUE for admin routes and node add/edit/delete forms.
@@ -128,8 +130,8 @@ function openy_node_alert_form_node_alert_form_alter(array &$form, FormStateInte
 /**
  * Adds '#states' functionality to the node form.
  *
- * @param $form
- *   An object of the node form.
+ * @param array $form
+ *   The node form.
  *
  * @return void
  */
