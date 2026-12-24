@@ -78,3 +78,19 @@ Anonymous
 4. Alerts may contain optional attrributes such as call to action button. 
 5. Alerts can be hidden and not visible anymore after reloading the page
 6. All clickable elements have hover and focus styles and look good"
+
+## Hiding all alerts with a cookie
+
+### User
+
+Anonymous
+
+### Steps
+
+1. Set the cookie `alerts_dismiss` to `all` for the site (path `/`) in the browser developer tools.
+2. Reload a page that shows alerts.
+
+### Expected results
+
+1. No alert is shown in the header or the footer, and there is no request to `/alerts`.
+2. After the cookie is deleted, the alerts are shown again.
