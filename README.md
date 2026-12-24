@@ -11,3 +11,10 @@ Show only on the pages which were imputed (Include state for field Alert Visibil
 Disable only on the pages which were imputed (Exclude state for field Alert Visibility State)
 
 The rules for pattern are the common for the all Drupal site and work as for Visibility rules for blocks.
+
+### Hiding all alerts
+
+Setting the cookie `alerts_dismiss` to the value `all` hides every alert for that browser: the alerts app does not
+mount and does not request `/alerts`. Automated screenshot tests set it so that changing alerts do not change the
+screenshots. It affects only the browser that holds the cookie. The module versions that do not have this check
+ignore the value and show the alerts.

@@ -2,6 +2,7 @@ console.log('OpenY Alerts initialising...');
 
 import React from 'react';
 import ReactDOM from 'react-dom';
+import cookie from 'react-cookies';
 import AppHeader from './AppHeader';
 import AppFooter from './AppFooter';
 
@@ -56,6 +57,10 @@ if (typeof Drupal === 'undefined') {
         location.pathname.substring(1).startsWith('admin') ||
         drupalSettings.path.currentPathIsAdmin === true
       ) {
+        return;
+      }
+      // The value "all" is set by automated screenshot tests to hide every alert.
+      if (cookie.load('alerts_dismiss') === 'all') {
         return;
       }
       // Insert header region for alerts after <header> element.
